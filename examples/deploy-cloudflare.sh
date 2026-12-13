@@ -32,11 +32,20 @@ jq --arg name "$WORKER_NAME" '.name = $name' package.json >package.json.tmp && m
 
 # Configure the Astro project to deploy to Cloudflare Workers
 pnpm astro add cloudflare --yes
-pnpm add @astrojs/cloudflare@latest
 
-# Overwrite the generated wrangler config with our template
-cp "$SCRIPT_DIR/wrangler-template.json" wrangler.jsonc
-jq --arg name "$WORKER_NAME" '. + {name: $name}' wrangler.jsonc >wrangler.jsonc.tmp && mv wrangler.jsonc.tmp wrangler.jsonc
+# Request State uses AsyncLocalStorage in the deployed Worker.
+cat >cloudflare.config.ts <<'EOF'
+import { defineConfig } from 'cf/config';
+import pkg from './package.json' with { type: 'json' };
+
+export default defineConfig({
+	worker: {
+		name: pkg.name,
+		compatibilityDate: '2025-05-21',
+		compatibilityFlags: ['nodejs_compat'],
+	},
+});
+EOF
 
 # Build the project
 pnpm astro build

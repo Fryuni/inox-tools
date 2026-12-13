@@ -1,88 +1,66 @@
-import { loadConfig, type LunariaConfig } from '@lunariajs/core/config';
-import { git } from '@lunariajs/core/git';
-import { lunaria, type LocalizationStatus, type GitHistory } from '@lunariajs/core';
-import { join } from 'node:path';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createLunaria, type LunariaUserConfig } from '@lunariajs/core';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import type { parseCommand } from './command.js';
 
-type CommitRange = {
-	from: string;
-	to: string;
-};
+type LegacyFile = { location: string; ignore?: string[]; pattern: string };
 
-export async function getCommitRange(target: TargetStatus): Promise<CommitRange> {
-	const latestTranslatedCommit = await getCommitHashFromInfo(target);
+async function loadConfig(path: string): Promise<LunariaUserConfig> {
+	if (!path.endsWith('.json')) return (await import(pathToFileURL(path).href)).default;
 
-	const from = latestTranslatedCommit;
-	const to = 'HEAD';
+	const config = JSON.parse(await readFile(path, 'utf8'));
+	if (!config.defaultLocale) return config;
 
-	return { from, to };
-}
-
-async function getCommitHashFromInfo(target: TargetStatus): Promise<string> {
-	if (!!target.git.lastMajorCommitHash) return target.git.lastMajorCommitHash;
-
-	const res = await git.raw([
-		'git',
-		'log',
-		'--follow',
-		'--format=%H',
-		`--since="${target.git.lastMajorChange}"`,
-		'--',
-		target.localizedFile,
-	]);
-
-	return res.trim().split('\n').at(-1)!.trim();
-}
-
-type TargetStatus = {
-	sourceFile: string;
-	localizedFile: string;
-	git: GitHistory;
-};
-
-export async function getTargetStatus(
-	command: ReturnType<typeof parseCommand>
-): Promise<TargetStatus> {
-	const { userConfig } = await loadConfig(command.configPath);
-
-	const status = await getStatus(userConfig, command.rebuild);
-
-	const targetFileStatus = status.find((s) => s.sharedPath.endsWith(command.targetFile));
-
-	if (targetFileStatus === undefined) {
-		throw new Error(`Could not find status for target file: ${command.targetFile}`);
-	}
-
-	const localizedStatus = targetFileStatus.localizations[command.locale];
-
-	if (localizedStatus === undefined || localizedStatus.isMissing) {
-		throw new Error(`Could not find localization for locale: ${command.locale}`);
-	}
-
+	// Lunaria 0.1 JSON configs used an optional language segment for the source locale.
 	return {
-		sourceFile: targetFileStatus.sourceFile.path,
-		localizedFile: localizedStatus.path,
-		git: localizedStatus.git,
+		repository: config.repository,
+		sourceLocale: config.defaultLocale,
+		locales: config.locales,
+		tracking: {
+			ignoredKeywords: config.ignoreKeywords,
+			localizableProperty: config.localizableProperty,
+		},
+		files: config.files.map(({ location, ignore, pattern }: LegacyFile) => ({
+			type: 'universal',
+			include: [location],
+			exclude: ignore,
+			pattern: { source: pattern.replace('@lang/', '{@lang/}?'), locales: pattern },
+		})),
 	};
 }
 
-async function getStatus(config: LunariaConfig, rebuild: boolean): Promise<LocalizationStatus[]> {
-	const statusPath = join(config.outDir, 'status.json');
+export async function getTargetStatus(command: ReturnType<typeof parseCommand>) {
+	const { configPath, targetFile, locale, rebuild } = command;
+	const path =
+		configPath ?? (existsSync('lunaria.config.json') ? 'lunaria.config.json' : undefined);
+	const lunaria = await createLunaria({
+		config: path ? await loadConfig(path) : undefined,
+		force: rebuild,
+		logLevel: 'error',
+	});
+	const sources = await lunaria.getSourcePaths();
+	const sourceFile =
+		sources.find((file) => file.endsWith(targetFile)) ??
+		sources.find((file) => {
+			// Legacy callers used the shared path without the source language directory.
+			const pattern = lunaria.findFilesEntry(file)?.pattern;
+			if (!pattern || typeof pattern === 'string') return false;
+			const [prefix, rest] = pattern.source.split('{@lang/}?');
+			if (rest === undefined) return false;
+			const localized = prefix + lunaria.config.sourceLocale.lang + '/';
+			return file.startsWith(localized) && file.replace(localized, prefix).endsWith(targetFile);
+		});
+	const status = sourceFile && (await lunaria.getFileStatus(sourceFile));
 
-	if (!rebuild) {
-		const prebuiltContent = await readFile(statusPath, 'utf-8').catch(() => null);
-
-		if (prebuiltContent !== null) {
-			return JSON.parse(prebuiltContent);
-		}
+	if (!status) {
+		throw new Error(`Could not find status for target file: ${targetFile}`);
 	}
 
-	const newProcessedStatus = await lunaria(config);
+	const translation = status.localizations.find((entry) => entry.lang === locale);
+	if (!translation || translation.status === 'missing') {
+		throw new Error(`Could not find localization for locale: ${locale}`);
+	}
 
-	// Ensure output directory exists
-	await mkdir(config.outDir, { recursive: true });
-	await writeFile(statusPath, JSON.stringify(newProcessedStatus, null, 2));
-
-	return newProcessedStatus;
+	return { sourceFile: status.source.path, sinceCommit: translation.git.latestTrackedCommit.hash };
 }

@@ -193,11 +193,11 @@ export default defineConfig({
 		'/modular-station': '/modular-station/api',
 	},
 	vite: {
-		// `@orama/wc-components` duck-type checks the Orama client via
-		// `constructor.name === 'CollectionManager'`. esbuild's default minifier
-		// renames classes, which would break that check.
-		esbuild: {
-			keepNames: true,
+		// Satteri resolves its platform-specific native binding at runtime.
+		ssr: { external: ['satteri'] },
+		// Orama's search component identifies its client by constructor.name.
+		build: {
+			rolldownOptions: { output: { keepNames: true } },
 		},
 	},
 });

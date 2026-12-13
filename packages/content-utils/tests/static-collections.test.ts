@@ -46,7 +46,7 @@ describe('Static output sites', () => {
 		const [chunkPath] = await fixture.glob('server/chunks/_astro_data-layer-content*.mjs');
 		const chunkContent = await fixture.readFile(chunkPath);
 
-		expect(chunkContent).not.toInclude('export');
+		expect(chunkContent).not.toContain('export');
 	});
 
 	it('erase static only content from the server build', async () => {
@@ -79,7 +79,7 @@ describe('Static output sites', () => {
 		const [chunkPath] = await fixture.glob('server/chunks/_astro_data-layer-content*.mjs');
 		const chunkContent = await fixture.readFile(chunkPath);
 
-		expect(chunkContent).toInclude('export');
+		expect(chunkContent).toContain('export');
 
 		const app = await fixture.loadTestAdapterApp();
 

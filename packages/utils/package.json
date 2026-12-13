@@ -47,7 +47,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "nanostores": "catalog:"
+    "nanostores": "catalog:lax"
   },
   "peerDependenciesMeta": {
     "nanostores": {

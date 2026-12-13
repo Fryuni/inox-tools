@@ -45,6 +45,7 @@
   },
   "devDependencies": {
     "@inox-tools/astro-tests": "workspace:^",
+    "@types/debug": "catalog:",
     "@types/hast": "catalog:",
     "@types/node": "catalog:",
     "@vitest/ui": "catalog:",

@@ -1,5 +1,4 @@
 import debug from 'debug';
-// @ts-expect-error -- TS doesn't know about the default export. This is correct for the test below.
 import consoleDefault, * as consoleStar from 'node:console';
 import { expect, test } from 'vitest';
 import { inspectInlineMod } from '../src/inlining.js';

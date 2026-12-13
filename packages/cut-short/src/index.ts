@@ -132,7 +132,7 @@ type TransformResult = {
 const createComponentTransformer: Transformer = (ctx, code, id) => {
 	if (!code.includes('function createComponent(')) return null;
 
-	if (!/node_modules\/astro\/dist\/runtime\/[\w\/.-]+\.js/.test(id)) {
+	if (!/node_modules\/(?:astro\/dist\/runtime|@astrojs\/runtime\/dist)\/[\w\/.-]+\.js/.test(id)) {
 		debug('"createComponent" declaration outside of expected module', { id });
 		return null;
 	}

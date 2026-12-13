@@ -1,5 +1,5 @@
 {
-  "name": "@examples/astro-when",
+  "name": "@example/astro-when",
   "version": "0.0.8",
   "private": true,
   "type": "module",

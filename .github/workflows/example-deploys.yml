@@ -70,7 +70,7 @@ jobs:
           DEPLOY_SITE: 'https://inox-tools-ex-${{ matrix.example }}.workers.dev'
 
       - name: Deploy to Cloudflare Workers
-        run: pnpm dlx wrangler deploy
+        run: pnpm exec cf deploy --prebuilt
         working-directory: examples/${{ matrix.example }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}

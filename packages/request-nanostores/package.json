@@ -52,6 +52,6 @@
   },
   "peerDependencies": {
     "astro": "catalog:lax",
-    "nanostores": "catalog:"
+    "nanostores": "catalog:lax"
   }
 }

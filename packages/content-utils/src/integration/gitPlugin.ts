@@ -25,8 +25,8 @@ export const gitDevPlugin = ({ contentPaths: { projectRoot } }: IntegrationState
 	resolveId(id) {
 		if (id === MODULE_ID) return RESOLVED_MODULE_ID;
 	},
-	load(id, { ssr } = {}) {
-		if (id !== RESOLVED_MODULE_ID || !ssr) return;
+	load(id, options) {
+		if (id !== RESOLVED_MODULE_ID || !options?.ssr) return;
 
 		debug(`Generated dev mode git time plugin for ${projectRoot}`);
 		return `
@@ -75,8 +75,8 @@ export const gitBuildPlugin = (state: IntegrationState): Plugin => {
 				state.cleanups.push(() => cleanupState(contentDataEntrypoint, gitStateEntrypoint));
 			}
 		},
-		async load(id, { ssr } = {}) {
-			if (!ssr) return;
+		async load(id, options) {
+			if (!options?.ssr) return;
 
 			if (id === RESOLVED_MODULE_ID) return buildFacade;
 

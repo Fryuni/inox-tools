@@ -32,6 +32,9 @@ export class TestLogger implements AstroIntegrationLogger {
 		throw new Error('Accessing the log options is not supported in tests');
 	}
 
+	flush(): void {}
+	close(): void {}
+
 	fork(label: string): TestLogger {
 		return new TestLogger(label, this.messages);
 	}

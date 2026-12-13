@@ -42,6 +42,7 @@
   "devDependencies": {
     "@inox-tools/astro-tests": "workspace:^",
     "@playwright/test": "catalog:",
+    "@types/debug": "catalog:",
     "@types/node": "catalog:",
     "astro": "catalog:",
     "tsup": "catalog:",

@@ -1,11 +1,11 @@
-import { git } from '@lunariajs/core/git';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 
 export async function getAllFileRenames(
 	currentPath: string,
 	sinceCommit: string
 ): Promise<string[]> {
-	const res = await git.raw([
+	const { stdout } = await promisify(execFile)('git', [
 		'log',
 		'--name-status',
 		'--diff-filter=R',
@@ -13,7 +13,7 @@ export async function getAllFileRenames(
 		`${sinceCommit}...HEAD`,
 	]);
 
-	const fileRenames = res
+	const fileRenames = stdout
 		.trim()
 		.split('\n')
 		.filter((line) => line.charAt(0) === 'R')
@@ -45,6 +45,7 @@ export async function showDiffForFile(filePath: string, sinceCommit: string): Pr
 			}
 		);
 
+		cmd.once('error', reject);
 		cmd.once('close', (code) => {
 			if (code === 0) {
 				resolve();

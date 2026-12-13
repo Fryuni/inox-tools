@@ -44,20 +44,25 @@ test('shows source changes since the last tracked translation', ({ onTestFinishe
 			repository,
 			defaultLocale: sourceLocale,
 			locales,
-			files: [{ type: 'universal', location: '**/*.md', pattern: '@lang/@path' }],
+			files: [{ type: 'universal', location: 'docs/**/*.md', pattern: 'docs/@lang/@path' }],
 		})
 	);
+	mkdirSync(join(cwd, 'docs/en'), { recursive: true });
+	mkdirSync(join(cwd, 'docs/fr'));
+	writeFileSync(join(cwd, 'docs/en/intro.md'), 'Hello\n');
+	writeFileSync(join(cwd, 'docs/fr/intro.md'), 'Bonjour\n');
 	mkdirSync(join(cwd, 'fr'));
 	writeFileSync(join(cwd, 'intro.md'), 'Hello\n');
 	writeFileSync(join(cwd, 'fr/intro.md'), 'Bonjour\n');
 	git('add', '.');
 	git('commit', '-qm', 'Translate');
 	writeFileSync(join(cwd, 'intro.md'), 'Welcome\n');
+	writeFileSync(join(cwd, 'docs/en/intro.md'), 'Welcome\n');
 	git('commit', '-qam', 'Update source');
 
 	const cli = join(import.meta.dirname, '../dist/index.js');
-	for (const args of [[], ['--config', 'legacy.json', '--rebuild']]) {
-		const diff = execFileSync(process.execPath, [cli, 'fr', 'intro.md', ...args], {
+	for (const args of [['intro.md'], ['docs/intro.md', '--config', 'legacy.json', '--rebuild']]) {
+		const diff = execFileSync(process.execPath, [cli, 'fr', ...args], {
 			cwd,
 			encoding: 'utf8',
 		});

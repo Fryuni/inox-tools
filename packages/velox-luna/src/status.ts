@@ -39,7 +39,18 @@ export async function getTargetStatus(command: ReturnType<typeof parseCommand>) 
 		force: rebuild,
 		logLevel: 'error',
 	});
-	const sourceFile = (await lunaria.getSourcePaths()).find((path) => path.endsWith(targetFile));
+	const sources = await lunaria.getSourcePaths();
+	const sourceFile =
+		sources.find((file) => file.endsWith(targetFile)) ??
+		sources.find((file) => {
+			// Legacy callers used the shared path without the source language directory.
+			const pattern = lunaria.findFilesEntry(file)?.pattern;
+			if (!pattern || typeof pattern === 'string') return false;
+			const [prefix, rest] = pattern.source.split('{@lang/}?');
+			if (rest === undefined) return false;
+			const localized = prefix + lunaria.config.sourceLocale.lang + '/';
+			return file.startsWith(localized) && file.replace(localized, prefix).endsWith(targetFile);
+		});
 	const status = sourceFile && (await lunaria.getFileStatus(sourceFile));
 
 	if (!status) {

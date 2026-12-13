@@ -1,5 +1,11 @@
 # @inox-tools/velox-luna
 
+## 0.7.0
+
+### Minor Changes
+
+- cc135d3: Use Lunaria 0.3 to find the last tracked translation commit. Velox Luna now reads Lunaria module configs and still accepts legacy JSON configs. The rebuild flag bypasses Lunaria's Git cache.
+
 ## 0.6.0
 
 ### Minor Changes

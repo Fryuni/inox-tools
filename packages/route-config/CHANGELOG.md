@@ -1,5 +1,11 @@
 # @inox-tools/route-config
 
+## 0.1.1
+
+### Patch Changes
+
+- cc135d3: Update dependencies for Astro 7.5 and Vite 8.4. Restore nested component responses and headers in Cut Short with Astro's extracted runtime, and support Starlight 0.42 and 0.43 in Star Warp.
+
 ## 0.1.0
 
 ### Minor Changes

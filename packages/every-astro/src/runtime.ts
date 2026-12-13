@@ -1,4 +1,4 @@
-import type { ChildProcess, spawn as NodeSpawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import {
 	lstat,
@@ -19,13 +19,13 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
+import { spawn } from 'cross-spawn';
 import type { BisectSession, EveryAstroDependencies } from './workflow.js';
 
 const ASTRO_REPOSITORY = 'https://github.com/withastro/astro.git';
 const PACKAGE_MANAGERS = ['pnpm', 'yarn', 'bun', 'npm'] as const;
 
 const runtimeRequire = createRequire(import.meta.url);
-const spawn = runtimeRequire('cross-spawn') as typeof NodeSpawn;
 const corepackCli = join(
 	dirname(runtimeRequire.resolve('corepack/package.json')),
 	'dist',

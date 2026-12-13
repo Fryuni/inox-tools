@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { bench, expect } from 'vitest';
+import { test, expect } from 'vitest';
 import { inspectInlineMod } from '../src/inlining.js';
 
 const randomParams: Array<{ chance: number; gen: (penalty: number) => unknown }> = [
@@ -48,18 +48,19 @@ function generateRandomValue(penalty = 0): unknown {
 	throw new Error('WHAAT?!?!');
 }
 
-const randomValues = Array(500)
-	.fill(null)
-	.map(() => generateRandomValue());
-
-bench('serialization of simple deep object', async () => {
-	const value = randomValues.pop() ?? generateRandomValue();
-
-	const moduleValue = await inspectInlineMod({
-		constExports: {
-			roundtrip: value,
+test('serialization of simple deep object', { timeout: 60_000 }, async ({ bench }) => {
+	faker.seed(1);
+	let value: unknown;
+	await bench(
+		'serialize and import',
+		{
+			beforeEach() {
+				value = generateRandomValue();
+			},
 		},
-	}).then((modInfo) => modInfo.module.get());
-
-	expect((moduleValue as any).roundtrip).toEqual(value);
+		async () => {
+			const modInfo = await inspectInlineMod({ constExports: { roundtrip: value } });
+			expect(await modInfo.module.get()).toHaveProperty('roundtrip', value);
+		}
+	).run({ iterations: 5, warmupIterations: 1 });
 });

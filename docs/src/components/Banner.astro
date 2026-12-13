@@ -6,13 +6,11 @@ const { packageName } = Astro.locals.starlightRoute.entry.data;
 const isUnpublished = packageName && isUnpublishedPackage(packageName);
 ---
 
-{
-	isUnpublished && (
-		<div class="sl-banner unpublished-package-warning" data-pagefind-ignore>
-			<strong>Unpublished package:</strong> This package has not been published to npm yet.
-		</div>
-	)
-}
+{isUnpublished && (
+	<div class="sl-banner unpublished-package-warning" data-pagefind-ignore>
+		<strong>Unpublished package:</strong> This package has not been published to npm yet.
+	</div>
+)}
 
 <Default {...Astro.props}>
 	<slot />

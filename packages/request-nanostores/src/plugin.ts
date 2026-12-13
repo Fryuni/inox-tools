@@ -9,10 +9,10 @@ export const plugin = (): Plugin => {
 		resolveId(id) {
 			if (id === MODULE_ID) return RESOLVED_MODULE_ID;
 		},
-		load(id, options = {}) {
+		load(id, options) {
 			if (id !== RESOLVED_MODULE_ID) return;
 
-			return `export { shared } from ${JSON.stringify(new URL(`./runtime/${options.ssr ? 'server' : 'client'}.js`, import.meta.url))};`;
+			return `export { shared } from ${JSON.stringify(new URL(`./runtime/${options?.ssr ? 'server' : 'client'}.js`, import.meta.url))};`;
 		},
 	};
 };

@@ -33,14 +33,12 @@ const infos = await Promise.all(
 		<h1>Astro</h1>
 		<Foo />
 		<ul>
-			{
-				infos.map(([entry, fileInfo]) => (
-					<li>
-						Entry "{entry.id}" of collection "{entry.collection}":
-						<pre set:html={JSON.stringify(fileInfo, null, 2)} />
-					</li>
-				))
-			}
+			{infos.map(([entry, fileInfo]) => (
+				<li>
+					Entry "{entry.id}" of collection "{entry.collection}":
+					<pre set:html={JSON.stringify(fileInfo, null, 2)} />
+				</li>
+			))}
 		</ul>
 	</body>
 </html>

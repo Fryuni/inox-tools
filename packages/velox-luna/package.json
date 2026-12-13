@@ -12,6 +12,7 @@
   },
   "license": "MIT",
   "author": "Luiz Ferraz <luiz@lferraz.com>",
+  "type": "module",
   "bin": {
     "@inox-tools/velox-luna": "./dist/index.js",
     "velox-luna": "./dist/index.js"
@@ -25,10 +26,13 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "prepublish": "pnpm run build",
-    "test": "echo 'No tests yet'"
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lunariajs/core": "catalog:"
   },
   "devDependencies": {
-    "@lunariajs/core": "catalog:",
+    "@types/node": "catalog:",
     "tsup": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

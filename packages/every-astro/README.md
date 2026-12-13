@@ -15,7 +15,7 @@ present at the selected range's first release.
 
 ## Requirements
 
-- Node.js 22.12.0 or newer
+- Node.js 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+
 - Git and the project's package manager available on your `PATH`
 - An Astro project with dependencies already installed
 - A `dev` script that starts the project and keeps running

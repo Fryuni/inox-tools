@@ -14,7 +14,10 @@ interface Options {
 
 const NAME = '@inox-tools/star-warp';
 
-export default function starWarp({ path = 'warp', openSearch = {} }: Options = {}) {
+export default function starWarp({
+	path = 'warp',
+	openSearch = {},
+}: Options = {}): AstroIntegration & StarlightPlugin {
 	const options = { path, openSearch };
 
 	const config = {
@@ -24,8 +27,6 @@ export default function starWarp({ path = 'warp', openSearch = {} }: Options = {
 
 	const pathPattern = options.path.replace(/(^\/+|\/+$)/g, '');
 
-	// Yeah it is like this for the type generation to result in friendly types.
-	// Deal with it future me!
 	const comboIntegration: AstroIntegration & StarlightPlugin = {
 		name: NAME,
 		hooks: {

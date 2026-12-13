@@ -24,6 +24,7 @@
     "@orama/wc-components": "catalog:",
     "@vercel/analytics": "catalog:",
     "astro": "catalog:",
+    "satteri": "catalog:",
     "sharp": "catalog:",
     "starlight-cooler-credit": "catalog:",
     "starlight-links-validator": "catalog:",

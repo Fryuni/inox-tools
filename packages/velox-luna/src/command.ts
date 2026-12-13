@@ -10,7 +10,6 @@ export function parseCommand() {
 				type: 'string',
 				multiple: false,
 				short: 'c',
-				default: './lunaria.config.json',
 			},
 			rebuild: {
 				type: 'boolean',
@@ -35,7 +34,7 @@ export function parseCommand() {
 		throw new Error('Unexpected argument: ' + other);
 	}
 
-	if (!configPath) {
+	if (configPath === '') {
 		throw new Error('Missing config argument.');
 	}
 

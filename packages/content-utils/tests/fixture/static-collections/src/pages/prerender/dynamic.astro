@@ -7,10 +7,8 @@ export const partial = true;
 const entries: CollectionEntry<'on-demand'>[] = await getCollection('on-demand');
 ---
 
-{
-	entries.map((entry) => (
-		<p>
-			{entry.id}: {entry.data.content}
-		</p>
-	))
-}
+{entries.map((entry) => (
+	<p>
+		{entry.id}: {entry.data.content}
+	</p>
+))}

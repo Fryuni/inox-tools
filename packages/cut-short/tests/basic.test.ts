@@ -25,5 +25,5 @@ test('ending request on page frontmatter', async () => {
 });
 
 test('skipped prerenderd page should not exist', async () => {
-	expect(fixture.pathExists('block-render/index.html')).toBeFalse();
+	expect(fixture.pathExists('block-render/index.html')).toBe(false);
 });

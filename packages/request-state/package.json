@@ -41,10 +41,8 @@
   "devDependencies": {
     "@inox-tools/astro-tests": "workspace:^",
     "@playwright/test": "catalog:",
-    "@types/content-type": "catalog:",
     "@types/node": "catalog:",
     "astro": "catalog:",
-    "content-type": "catalog:",
     "jest-extended": "catalog:",
     "tsup": "catalog:",
     "typescript": "catalog:",

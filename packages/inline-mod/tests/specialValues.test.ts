@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { inspectInlineMod } from '../src/inlining.js';
-import { asyncFactory, factory, lazyValue } from '../src/index.js';
+import { asyncFactory, factory, lazyValue, type LazyValue } from '../src/index.js';
 
 test('factory values', async () => {
 	let callCount = 0;
@@ -83,7 +83,7 @@ test('async factory values', async () => {
 });
 
 test('lazy values', async () => {
-	const value = lazyValue<string>();
+	const value: LazyValue<string> = lazyValue();
 
 	setTimeout(() => {
 		value.resolve('foo');

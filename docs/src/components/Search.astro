@@ -25,8 +25,7 @@ export type { Props } from '@astrojs/starlight/props';
 	//
 	// 1. Search: wc-components duck-type checks the client via
 	//    `constructor.name === 'CollectionManager'` and then calls `.search(...)`.
-	//    Both still hold on 1.2 (see `vite.esbuild.keepNames` in astro.config.ts
-	//    to keep the class name through minification).
+	//    The Rolldown output settings in astro.config.ts preserve the class name.
 	//
 	// 2. Chat: ChatService calls `client.createAnswerSession(config)`, which was
 	//    renamed to `client.ai.createAISession(config)` in `@orama/core@1.x`.
